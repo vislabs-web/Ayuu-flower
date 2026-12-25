@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Edition · Arpita (~vir cookie)</title>
+
+  <!-- Google Fonts: Anton, Pacifico, Playfair Display, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Pacifico&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP (deferred with graceful fallback in JS) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['Playfair Display', 'Georgia', 'serif'],
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              display: ['Anton', 'Impact', 'sans-serif'],
+              script: ['Pacifico', 'cursive'],
+            },
+            colors: {
+              alabaster: '#FAF8F5',
+              cranberry: '#9E1B32',
+              cranberryBright: '#B91C1C',
+              cranberryDark: '#7F1D1D',
+              ink: '#18181B',
+              muted: '#71717A',
+              pine: '#2D5444',
+              kraft: '#C4A37E',
+              champagne: '#A88A5E',
+            },
+          },
+        },
+      };
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f8f7f3;
+      color: #18181b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Warm parchment vignette + subtle micro-dot paper texture */
+    body {
+      background-image:
+        radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.92) 0%, rgba(248, 247, 243, 0.72) 55%, rgba(235, 227, 215, 0.8) 100%),
+        radial-gradient(rgba(139, 108, 72, 0.085) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+    }
+
+    @keyframes slowDriftRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .ambient-spin {
+      animation: slowDriftRotate 90s linear infinite;
+    }
+    .ambient-spin-reverse {
+      animation: slowDriftRotate 120s linear infinite reverse;
+    }
+
+    @keyframes botanicalSway {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      50% { transform: rotate(1.2deg) translateY(-3px); }
+    }
+    .botanical-sway {
+      animation: botanicalSway 9s ease-in-out infinite;
+    }
+
+    /* Screen visibility helper */
+    .screen {
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen-hidden {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Page 1: Boutique white PIN card */
+    .boutique-card {
+      position: relative;
+      overflow: hidden;
+      background-color: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.03),
+        0 18px 44px -16px rgba(24, 24, 27, 0.14);
+    }
+
+    .corner-ribbon {
+      position: absolute;
+      width: 152px;
+      height: 22px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #b91c1c,
+        #b91c1c 8px,
+        #ffffff 8px,
+        #ffffff 16px
+      );
+      box-shadow: 0 2px 6px rgba(24, 24, 27, 0.12);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .corner-ribbon-tl {
+      top: 22px;
+      left: -38px;
+      transform: rotate(-45deg);
+    }
+    .corner-ribbon-br {
+      bottom: 22px;
+      right: -38px;
+      transform: rotate(-45deg);
+    }
+
+    .digit-box {
+      width: 68px;
+      height: 76px;
+      border: 1px solid rgba(24, 24, 27, 0.15);
+      background-color: #faf8f5;
+      border-radius: 12px;
+      font-size: 2rem;
+      font-weight: 500;
+      text-align: center;
+      color: #18181b;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .digit-box:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: #b91c1c;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+    }
+    .digit-box.error-state {
+      border-color: #b91c1c;
+      background-color: #fef2f2;
+    }
+
+    @keyframes subtleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: subtleShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    #flowerOverlay {
+      will-change: transform, opacity;
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
+    /* =========================================
+       HOME SCREEN: 4-SECTION SCROLLABLE LAYOUT
+       ========================================= */
+    #mainScreen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      background-color: #f8f7f3;
+      color: #2d5444;
+      z-index: 25;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-type: y proximity;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .home-section {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Section 1: Paper-Cut Winter Forest Parallax */
+    #section1 {
+      height: 100svh;
+      background: radial-gradient(circle 100% at 50% 25%, #f5f5f5 0%, #f8f7f3 65%, #efeae0 100%);
+    }
+
+    #section1 svg.canvas {
+      --xTrans: 0px;
+      --yTrans: 0px;
+      position: absolute;
+      width: min(500px, 100vw);
+      height: 100%;
+      max-height: 800px;
+      overflow: visible;
+      transform: translate3d(var(--xTrans), var(--yTrans), 0);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    #section1 svg.canvas g[class^="treeWrapper"] {
+      isolation: isolate;
+    }
+
+    #section1 svg.canvas g[class^="treeWrapper"] use {
+      stroke: none;
+      transform-box: fill-box;
+      transform-origin: center center;
+      offset-rotate: 0deg;
+      filter: blur(0.4px);
+      offset-path: path("M 25 624 C 200 811 306 742 520 557");
+      offset-distance: 50%;
+    }
+
+    #section1 svg.canvas g[class^="treeWrapper"].treePath1 use {
+      offset-path: path("M 72 668 C 248 980 310 535 528 596");
+    }
+
+    #section1 #maskDivs {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    #section1 #maskDivs .maskedDiv {
+      --siblingIndex: 1;
+      --xTrans: 0px;
+      --yTrans: 0px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform: translate3d(var(--xTrans), var(--yTrans), 0);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    #section1 #maskDivs .maskedDiv:not(.mover) {
+      position: absolute;
+      inset: -12px;
+    }
+
+    #section1 #maskDivs #mDiv2 {
+      --siblingIndex: 2;
+      position: absolute;
+      width: min(560px, 110vw);
+      height: 112vh;
+      filter: contrast(0.75) brightness(1.18);
+    }
+
+    #section1 #maskDivs #mDiv3 {
+      --siblingIndex: 3;
+      position: absolute;
+      width: min(560px, 110vw);
+      height: 112vh;
+      filter: contrast(0.55) brightness(1.32);
+    }
+
+    #section1 #maskDivs #mDiv1 {
+      --siblingIndex: 1;
+    }
+
+    #section1 #maskDivs .maskedDiv svg {
+      width: min(500px, 100vw);
+      height: 100%;
+      max-height: 800px;
+      overflow: visible;
+    }
+
+    #section1 #maskDivs .maskedDiv svg g {
+      stroke: #a57f53;
+      stroke-width: 10px;
+      filter: url(#paperShadow);
+    }
+
+    #section1 #maskDivs .maskedDiv::before,
+    #section1 #maskDivs .maskedDiv::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      -webkit-mask-position: 0 0, center;
+      mask-position: 0 0, center;
+      -webkit-mask-image: linear-gradient(black, black), var(--customShape);
+      mask-image: linear-gradient(black, black), var(--customShape);
+      -webkit-mask-size: 100% 100%, 700px 1000px;
+      mask-size: 100% 100%, 700px 1000px;
+      -webkit-mask-repeat: no-repeat, no-repeat;
+      mask-repeat: no-repeat, no-repeat;
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+    }
+
+    #section1 #maskDivs .maskedDiv::before {
+      z-index: calc(30 - (var(--siblingIndex) * 4));
+      background-color: #c4a37e;
+      background-image: repeating-linear-gradient(
+        -67.5deg,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 0, 0, 0.04) 3px,
+        rgba(0, 0, 0, 0.08) 6px,
+        rgba(0, 0, 0, 0.04) 9px,
+        transparent 14px
+      );
+    }
+
+    #section1 #maskDivs .maskedDiv::after {
+      transform: scale(0.98);
+      filter: blur(2px);
+      z-index: calc(29 - (var(--siblingIndex) * 4));
+      background-color: transparent;
+      background-image: repeating-linear-gradient(
+        -67.5deg,
+        transparent 0px,
+        transparent 2px,
+        #a07b50 3px,
+        #866743 6px,
+        #a07b50 10px,
+        transparent 14px
+      );
+    }
+
+    #section1 #maskDivs #mDiv3 {
+      --customShape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 700 1000'%3E%3Cpath fill='black' d='M 442 0 390 2 350 42l -42 18 -31 68 -36 30 -18 50 -43 37 -29 58 -54 25 -21 62 -43 36 8 49 -35 41 17 59 -16 41 47 72 44 -9 52 16 38 -31 46 -34 54 -10 35 -32 51 -16 55 3 40 -25 45 9 73 -49L 591 23 544 -41 483 -30'/%3E%3C/svg%3E");
+    }
+
+    #section1 #maskDivs #mDiv2 {
+      --customShape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 700 1000'%3E%3Cpath fill='black' d='M 339 1 274 19l -15 85 -44 36 -13 57 -53 48 1 63 -37 49 -12 45 -38 41 -26 50 7 56 -26 49 37 35 10 43h 47l 60 26 60 -28h 60l 67 -43 64 16 67 -35 62 -3 39 -55L 594 41 546 8 524 -49l -47 -25 -34 13 -59 -5z'/%3E%3C/svg%3E");
+    }
+
+    #section1 #maskDivs #mDiv1 {
+      --customShape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 700 1000'%3E%3Cpath fill='black' d='m 251 11 -45 40 -10 44 -31 39 -13 65 -50 47 -10 73 -19 61 13 80 -10 69 19 68 6 72 47 57 20 76 56 50 41 71 67 29 73 51 2 -77 23 -61 -22 -56 25 -57 -22 -79 31 -81 -19 -70 20 -64 -5 -70 29 -58 2 -72 35 -48 1 -68 16 -76 -11 -73 11 -66 -1 -92 -29 -41 -63 46 -59 20 -36 49 -59 49z'/%3E%3C/svg%3E");
+    }
+
+    /* Animated strike-through across "Merry christmas ayu!" */
+    .strike-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .strike-line {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      top: 52%;
+      height: 3.5px;
+      background: linear-gradient(90deg, #9e1b32, #e11d48, #9e1b32);
+      border-radius: 999px;
+      transform: rotate(-3deg) scaleX(0);
+      transform-origin: left center;
+      box-shadow: 0 2px 8px rgba(158, 27, 50, 0.3);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.75s;
+    }
+    .reveal-active .strike-line {
+      transform: rotate(-3deg) scaleX(1);
+    }
+
+    /* Staggered Section 1 entrance */
+    .p2-fade {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-active .p2-fade {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-active .p2-delay-1 { transition-delay: 0.12s; }
+    .reveal-active .p2-delay-2 { transition-delay: 0.28s; }
+    .reveal-active .p2-delay-3 { transition-delay: 0.46s; }
+    .reveal-active .p2-delay-4 { transition-delay: 0.95s; }
+    .reveal-active .p2-delay-5 { transition-delay: 1.25s; }
+
+    @keyframes scrollCueBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.72; }
+      50% { transform: translateY(6px); opacity: 1; }
+    }
+    .scroll-cue {
+      animation: scrollCueBounce 2.2s ease-in-out infinite;
+    }
+
+    /* Right-side vertical nav dots */
+    .section-nav-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(45, 84, 68, 0.48);
+      background-color: rgba(248, 247, 243, 0.78);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .section-nav-dot:hover {
+      border-color: #9e1b32;
+      transform: scale(1.2);
+    }
+    .section-nav-dot.active {
+      background-color: #9e1b32;
+      border-color: #9e1b32;
+      height: 24px;
+    }
+
+    /* Section 2: Polaroid / Gallery Frame */
+    .gojo-polaroid {
+      position: relative;
+      background-color: #fffdf9;
+      border: 1px solid rgba(165, 127, 83, 0.35);
+      box-shadow:
+        0 4px 10px rgba(45, 84, 68, 0.08),
+        0 26px 50px -18px rgba(45, 84, 68, 0.22);
+      transform: rotate(-2deg);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gojo-polaroid:hover {
+      transform: rotate(0deg) translateY(-6px) scale(1.015);
+      box-shadow:
+        0 8px 18px rgba(45, 84, 68, 0.1),
+        0 34px 64px -18px rgba(45, 84, 68, 0.28);
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      width: 96px;
+      height: 26px;
+      transform: translateX(-50%) rotate(1.5deg);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(196, 163, 126, 0.6),
+        rgba(196, 163, 126, 0.6) 6px,
+        rgba(222, 198, 168, 0.72) 6px,
+        rgba(222, 198, 168, 0.72) 12px
+      );
+      border-left: 1px dashed rgba(134, 103, 67, 0.28);
+      border-right: 1px dashed rgba(134, 103, 67, 0.28);
+      box-shadow: 0 2px 6px rgba(45, 84, 68, 0.12);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Section 2: Yes / No Buttons */
+    .gift-btn {
+      transition:
+        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        padding 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        font-size 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease,
+        box-shadow 0.25s ease,
+        opacity 0.25s ease;
+      transform-origin: center center;
+    }
+    .gift-yes-btn {
+      background: linear-gradient(135deg, #9e1b32 0%, #b91c1c 100%);
+      color: #fffdf9;
+      box-shadow: 0 8px 20px -6px rgba(158, 27, 50, 0.45);
+    }
+    .gift-yes-btn:hover {
+      background: linear-gradient(135deg, #881337 0%, #991b1b 100%);
+      box-shadow: 0 12px 26px -6px rgba(158, 27, 50, 0.55);
+    }
+    .gift-no-btn {
+      background-color: rgba(255, 253, 249, 0.92);
+      color: #52525b;
+      border: 1.5px solid rgba(165, 127, 83, 0.45);
+      box-shadow: 0 4px 12px -4px rgba(45, 84, 68, 0.12);
+    }
+    .gift-no-btn:hover {
+      background-color: #ffffff;
+      border-color: rgba(158, 27, 50, 0.45);
+      color: #18181b;
+    }
+
+    @keyframes giftPopIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .gift-pop-in {
+      animation: giftPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--rot)) scale(0.4); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      pointer-events: none;
+      z-index: 30;
+      border-radius: 3px;
+      animation: confettiFall var(--dur, 1.1s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes redirectProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .redirect-progress-bar {
+      transform-origin: left center;
+      animation: redirectProgress 1.4s linear forwards;
+    }
+
+    /* Section 4: Interactive Gift Box */
+    @keyframes giftIdleFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-0.8deg); }
+    }
+    .s4-gift-btn {
+      animation: giftIdleFloat 3.2s ease-in-out infinite;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .s4-gift-btn:hover {
+      animation-play-state: paused;
+      transform: translateY(-6px) scale(1.04) rotate(1.5deg);
+    }
+    @keyframes giftHintNudge {
+      0%, 100% { transform: rotate(0deg); }
+      22% { transform: rotate(-4deg) scale(1.03); }
+      45% { transform: rotate(4deg) scale(1.04); }
+      68% { transform: rotate(-2.5deg) scale(1.02); }
+      85% { transform: rotate(2deg) scale(1.01); }
+    }
+    .s4-gift-wiggle {
+      animation: giftHintNudge 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+    }
+    .s4-gift-lid {
+      transform-origin: 20px 58px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+    .s4-gift-open .s4-gift-lid {
+      transform: translate(-28px, -54px) rotate(-45deg);
+      opacity: 0;
+    }
+    .s4-gift-open .s4-gift-btn {
+      animation: none;
+      opacity: 0;
+      transform: translateY(8px) scale(0.9);
+      pointer-events: none;
+    }
+
+    /* Smoothly reveals the Tenor embed while keeping it mounted for Tenor embed.js */
+    .s4-reveal-wrap {
+      max-height: 0;
+      opacity: 0;
+      transform: scale(0.95) translateY(12px);
+      overflow: hidden;
+      pointer-events: none;
+      transition:
+        max-height 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .s4-reveal-wrap.is-open {
+      max-height: 540px;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Section 5: Subtle floating champagne-gold sparkles */
+    @keyframes s5SparkleFloat {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.45; }
+      50% { transform: translateY(-10px) scale(1.18); opacity: 0.95; }
+    }
+    .s5-sparkle {
+      animation: s5SparkleFloat var(--s5-dur, 4.5s) ease-in-out infinite;
+      animation-delay: var(--s5-delay, 0s);
+    }
+    @keyframes s5YearShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .s5-year-shimmer {
+      background: linear-gradient(120deg, #9e1b32 0%, #c5a365 40%, #9e1b32 70%, #b48a4e 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: s5YearShimmer 5.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-red-100 selection:text-red-900">
+
+  <!-- ===================================================== -->
+  <!-- PAGE 1 BACKGROUND: FRAME, SNOWFLAKES, BOTANICALS      -->
+  <!-- ===================================================== -->
+  <div id="page1Decor" class="fixed inset-0 pointer-events-none z-[1] overflow-hidden" aria-hidden="true">
+    <div class="absolute inset-3 sm:inset-5 md:inset-6 border border-[#b49a76]/30 rounded-[18px]">
+      <svg class="absolute -top-[7px] -left-[7px] w-3.5 h-3.5 text-[#a88a5e]/65" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+      </svg>
+      <svg class="absolute -top-[7px] -right-[7px] w-3.5 h-3.5 text-[#b91c1c]/50" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+      </svg>
+      <svg class="absolute -bottom-[7px] -left-[7px] w-3.5 h-3.5 text-[#b91c1c]/50" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+      </svg>
+      <svg class="absolute -bottom-[7px] -right-[7px] w-3.5 h-3.5 text-[#a88a5e]/65" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+      </svg>
+      <div class="hidden sm:flex absolute -top-2.5 left-1/2 -translate-x-1/2 px-4 bg-[#f8f7f3] text-[10px] tracking-[0.28em] uppercase text-[#8c7a62]/80 font-medium whitespace-nowrap">
+        No. 25 &middot; Winter Edition
+      </div>
+      <div class="hidden sm:flex absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-4 bg-[#f2ede4] text-[10px] tracking-[0.28em] uppercase text-[#8c7a62]/75 font-medium whitespace-nowrap">
+        December &middot; Cookie&rsquo;s Puzzle
+      </div>
+    </div>
+
+    <svg class="absolute top-[10%] right-[12%] w-24 h-24 sm:w-32 sm:h-32 text-[#b49a76]/[0.20] ambient-spin" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round">
+      <line x1="50" y1="8" x2="50" y2="92"/>
+      <line x1="8" y1="50" x2="92" y2="50"/>
+      <line x1="20" y1="20" x2="80" y2="80"/>
+      <line x1="80" y1="20" x2="20" y2="80"/>
+      <polyline points="42,18 50,26 58,18"/>
+      <polyline points="42,82 50,74 58,82"/>
+      <polyline points="18,42 26,50 18,58"/>
+      <polyline points="82,42 74,50 82,58"/>
+      <circle cx="50" cy="50" r="8"/>
+    </svg>
+
+    <svg class="absolute bottom-[12%] left-[10%] w-20 h-20 sm:w-28 sm:h-28 text-[#b91c1c]/[0.12] ambient-spin-reverse" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round">
+      <line x1="50" y1="10" x2="50" y2="90"/>
+      <line x1="10" y1="50" x2="90" y2="50"/>
+      <line x1="22" y1="22" x2="78" y2="78"/>
+      <line x1="78" y1="22" x2="22" y2="78"/>
+      <circle cx="50" cy="50" r="5"/>
+      <polyline points="44,22 50,28 56,22"/>
+      <polyline points="44,78 50,72 56,78"/>
+    </svg>
+
+    <svg class="botanical-sway absolute -top-2 -left-2 w-40 sm:w-56 md:w-64 h-auto text-[#2f4538]/40" viewBox="0 0 220 180" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-10 -10 C 40 35, 85 72, 158 118"/>
+      <path d="M22 18 L18 42 M22 18 L48 15"/>
+      <path d="M46 39 L40 68 M46 39 L76 34"/>
+      <path d="M72 60 L66 90 M72 60 L102 52"/>
+      <path d="M100 80 L94 110 M100 80 L130 71"/>
+      <path d="M128 99 L124 125 M128 99 L154 90"/>
+      <path d="M55 46 C 35 75, 22 108, 12 138" stroke-opacity="0.7"/>
+      <path d="M36 80 L14 82 M28 102 L48 108 M20 120 L4 118" stroke-opacity="0.7"/>
+      <circle cx="52" cy="48" r="3.4" fill="#b91c1c" fill-opacity="0.6" stroke="none"/>
+      <circle cx="60" cy="43" r="2.8" fill="#b91c1c" fill-opacity="0.48" stroke="none"/>
+      <circle cx="110" cy="84" r="3.1" fill="#b91c1c" fill-opacity="0.55" stroke="none"/>
+      <circle cx="102" cy="91" r="2.4" fill="#b91c1c" fill-opacity="0.42" stroke="none"/>
+    </svg>
+
+    <svg class="botanical-sway absolute -bottom-2 -right-2 w-40 sm:w-56 md:w-64 h-auto text-[#2f4538]/40 rotate-180" viewBox="0 0 220 180" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" style="animation-delay: -4s;">
+      <path d="M-10 -10 C 40 35, 85 72, 158 118"/>
+      <path d="M22 18 L18 42 M22 18 L48 15"/>
+      <path d="M46 39 L40 68 M46 39 L76 34"/>
+      <path d="M72 60 L66 90 M72 60 L102 52"/>
+      <path d="M100 80 L94 110 M100 80 L130 71"/>
+      <path d="M128 99 L124 125 M128 99 L154 90"/>
+      <path d="M55 46 C 35 75, 22 108, 12 138" stroke-opacity="0.7"/>
+      <path d="M36 80 L14 82 M28 102 L48 108 M20 120 L4 118" stroke-opacity="0.7"/>
+      <circle cx="52" cy="48" r="3.4" fill="#b91c1c" fill-opacity="0.6" stroke="none"/>
+      <circle cx="60" cy="43" r="2.8" fill="#b91c1c" fill-opacity="0.48" stroke="none"/>
+      <circle cx="110" cy="84" r="3.1" fill="#b91c1c" fill-opacity="0.55" stroke="none"/>
+      <circle cx="102" cy="91" r="2.4" fill="#b91c1c" fill-opacity="0.42" stroke="none"/>
+    </svg>
+
+    <!-- Subtle Vertical WINTER / HOLIDAY Typography -->
+    <div class="hidden sm:block absolute left-8 md:left-12 top-1/2 -translate-y-1/2 font-display text-[3.5rem] md:text-[5rem] tracking-[0.22em] text-[#a57f53]/[0.07] select-none" style="writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg);">
+      WINTER
+    </div>
+    <div class="hidden sm:block absolute right-8 md:right-12 top-1/2 -translate-y-1/2 font-display text-[3.5rem] md:text-[5rem] tracking-[0.22em] text-[#a57f53]/[0.07] select-none" style="writing-mode: vertical-rl;">
+      HOLIDAY
+    </div>
+  </div>
+
+  <!-- Ambient Snow Canvas -->
+  <canvas id="snowCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-[30]" aria-hidden="true"></canvas>
+
+  <!-- Full-Screen Canvas 2D Flower Burst Transition -->
+  <canvas id="flowerOverlay" class="fixed inset-0 w-full h-full pointer-events-none z-[40]" aria-hidden="true"></canvas>
+
+  <!-- ===================================================== -->
+  <!-- PAGE 1: PIN LOCK SCREEN                               -->
+  <!-- ===================================================== -->
+  <section
+    id="lockScreen"
+    class="screen fixed inset-0 z-20 flex items-center justify-center px-5 py-8"
+    aria-label="Christmas PIN Lock Screen"
+  >
+    <div
+      id="lockCard"
+      class="boutique-card w-full max-w-[360px] sm:max-w-[385px] rounded-2xl px-8 py-11 sm:px-10 sm:py-12 flex flex-col items-center text-center"
+    >
+      <div class="corner-ribbon corner-ribbon-tl" aria-hidden="true"></div>
+      <div class="corner-ribbon corner-ribbon-br" aria-hidden="true"></div>
+
+      <span class="text-[11px] font-semibold tracking-[0.22em] uppercase text-cranberryBright mb-3">
+        CHRISTMAS EDITION &middot; 01
+      </span>
+
+      <h1 class="font-serif text-[2.2rem] sm:text-[2.45rem] font-semibold tracking-tight text-ink leading-tight mb-2">
+        Guess the PIN
+      </h1>
+
+      <p class="text-sm text-muted mb-7">
+        What&rsquo;s the age of Cookie?
+      </p>
+
+      <form id="pinForm" class="w-full flex flex-col items-center" novalidate>
+        <div class="flex items-center justify-center gap-3.5 mb-2">
+          <input
+            id="digit1"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="1"
+            autocomplete="one-time-code"
+            aria-label="First PIN digit"
+            class="digit-box"
+          />
+          <input
+            id="digit2"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="1"
+            autocomplete="off"
+            aria-label="Second PIN digit"
+            class="digit-box"
+          />
+        </div>
+
+        <p
+          id="errorMsg"
+          class="min-h-[20px] text-xs font-medium text-cranberryBright opacity-0 transition-opacity duration-200 mb-5"
+          aria-live="polite"
+        ></p>
+
+        <button
+          type="submit"
+          class="w-full bg-cranberryBright hover:bg-cranberryDark active:scale-[0.98] text-white text-sm font-medium tracking-wide rounded-xl py-3.5 px-6 transition-all duration-150 shadow-sm cursor-pointer"
+        >
+          Unlock
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <!-- PAGE 2: SCROLLABLE 4-SECTION HOME SCREEN              -->
+  <!-- ===================================================== -->
+  <section
+    id="mainScreen"
+    class="screen screen-hidden"
+    aria-label="Christmas Home Screen"
+  >
+    <!-- Right-Side Minimal Navigation Dots -->
+    <nav
+      id="sectionNav"
+      aria-label="Section navigation"
+      class="fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-2.5"
+    >
+      <button type="button" data-target="section1" class="section-nav-dot active" aria-label="Go to Section 1"></button>
+      <button type="button" data-target="section2" class="section-nav-dot" aria-label="Go to Section 2"></button>
+      <button type="button" data-target="section3" class="section-nav-dot" aria-label="Go to Section 3"></button>
+      <button type="button" data-target="section4" class="section-nav-dot" aria-label="Go to Section 4"></button>
+      <button type="button" data-target="section5" class="section-nav-dot" aria-label="Go to Section 5"></button>
+    </nav>
+
+    <!-- Floating Lock / Replay Button -->
+    <button
+      id="lockAgainBtn"
+      type="button"
+      class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 px-4 py-2 rounded-full bg-white/85 hover:bg-white border border-[#a57f53]/35 text-[11px] font-semibold tracking-[0.14em] uppercase text-pine shadow-sm backdrop-blur-sm transition-all duration-150 cursor-pointer"
+    >
+      Lock / Replay
+    </button>
+
+    <!-- SECTION 1: Paper-Cut Winter Forest Parallax + Greeting -->
+    <div id="section1" class="home-section">
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position: absolute;">
+        <defs>
+          <g id="paperTears">
+            <path id="pt1" d="M -10 -245L -10 1026L 642 1026L 642 -245L -10 -245zM 491 -206L 520 -165L 521 -73L 510 -7L 521 66L 505 142L 504 210L 469 258L 467 330L 438 388L 443 458L 423 522L 442 592L 411 673L 433 752L 408 809L 430 865L 407 926L 405 1003L 332 952L 265 923L 224 852L 168 802L 148 726L 101 669L 95 597L 76 529L 86 460L 73 380L 92 319L 102 246L 152 199L 165 134L 196 95L 206 51L 251 11L 274 -42L 333 -91L 369 -140L 428 -160L 491 -206z" />
+            <path id="pt2" d="M -10 -105V 786H 642V -105ZM 384 -66 443 -61 477 -74 524 -49 546 8 594 41 591 554 552 609l -62 3 -67 35 -64 -16 -67 43h -60l -60 28 -60 -26H 65l -10 -43 -37 -35 26 -49 -7 -56 26 -50 38 -41 12 -45 37 -49 -1 -63 53 -48 13 -57 44 -36 15 -85 65 -18z" />
+            <path id="pt3" d="M -10 -105V 786H 642V -105ZM 482 -29 543 -40 590 23v 490l -76 46 -45 -9 -40 25 -55 -3 -51 16 -35 32 -54 10 -46 34 -38 31 -52 -16 -44 9 -47 -72 16 -41 -17 -59 35 -41 -8 -49 43 -36 21 -62 54 -25 29 -58 43 -37 18 -50 36 -30 31 -68 42 -18 40 -40 52 -1z" />
+          </g>
+          <g id="t1">
+            <path fill="url(#treeFill1)" d="m6 334 2-1-3 6 2-1-4 8 3-2-6 11 4-2-5 9 4-2-6 8 4-1-7 12 6-4-8 13 6-3-9 14 6-3-9 13 5-1-9 15 6-2-10 13 7-2-10 15 7-3-10 13 6-1-10 13 9-3-15 19 9-3-11 16 8-1-12 15h6l-11 17 7-2-11 15h7l-10 11L9 805l65-252-10-11h7l-11-15 7 2-11-17h6l-12-15 8 1-11-16 8 3-14-19 9 3-10-13 6 1-10-13 7 3-10-15 7 2-10-13 6 2-9-15 5 1-9-13 6 3-9-14 6 3-8-13 6 4-7-12 4 1-5-8 4 2-6-9 4 2-6-11 3 2-4-8 3 1-3-6 2 1-4-5z" />
+            <path fill="url(#treeFill2)" fill-opacity="0.75" stroke="none" d="M7 360v18l-6-5 6 8v10l-8-7 8 12v9l-11-9 11 13v13l-13-10 13 14v11l-17-13 17 18v7l-20-15 20 19v14l-22-19 22 24v10l-24-24 24 28v8l-28-25 28 29v9l-32-26 32 29v12l-32-29 32 32v11l-38-32 38 36v12l-41-30 41 34v5l-43-22 43 26v4h9l-1-4 41-17-41 14v-1l40-28-40 25v-9l36-31-36 27-1-8 34-33-34 28v-11l29-32-29 27-1-10 28-29-28 27v-8l25-31-25 26-1-11 20-30-20 24v-10l16-27-16 23v-9l14-27-14 22v-13l11-22-12 20v-10l11-21-11 16v-12l9-15-10 12v-12l5-11-6 8z" />
+          </g>
+          <g id="t2">
+            <path fill="#567464" filter="url(#blur1)" d="m8 376-1 4 1-1-3 7 2-2-6 9 4-2-5 7 4-2-6 7 4-1-7 10 6-3-8 11 6-2-8 11 6-2-8 11 5-1-8 12 6-2-10 11 7-2-10 12 7-2-10 11 6-1-10 11 8-2-15 16 8-2-11 13 8-1-12 12h6l-11 14 7-2-11 12h7l-10 9L6 762l64-206-10-9h7l-11-12 7 2-11-14h5l-12-12 8 1-11-13 8 2-13-16 8 2-10-11 6 1-10-11 7 2-10-12 7 2-10-11 6 2-8-12 5 1-8-11 6 2-8-11 6 2-8-11 6 3-7-10 4 1-5-7 4 2-6-7 4 2-6-9 2 2-3-6 1 1z" />
+          </g>
+          <g id="t3"><path fill="#759178" filter="url(#blur4)" d="m7 340-92 214L7 792l90-238Z" /></g>
+          <g id="t4"><path fill="#CBCCC9" filter="url(#blur6)" d="m8 288-117 263L7 843l114-292Z" /></g>
+          <path id="mist" d="M -49 768 C 108 650 319 546 522 496 V 894 H -49 Z" />
+          <filter id="paperShadow" color-interpolation-filters="sRGB">
+            <feDropShadow dx="15" dy="15" stdDeviation="30" flood-color="#000000" flood-opacity="0.2" />
+          </filter>
+          <linearGradient id="treeFill1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="50%" stop-color="#2d5444" />
+            <stop offset="50%" stop-color="#417C63" />
+          </linearGradient>
+          <linearGradient id="treeFill2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="48%" stop-color="#ad9d6d" />
+            <stop offset="48%" stop-color="#dac588" />
+          </linearGradient>
+          <filter id="blur25" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="25" /></filter>
+          <filter id="blur6" x="-24%" y="-24%" width="148%" height="148%"><feGaussianBlur stdDeviation="6" /></filter>
+          <filter id="blur4" x="-24%" y="-24%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" /></filter>
+          <filter id="blur1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1" /></filter>
+        </defs>
+      </svg>
+
+      <!-- Layered Parallax Forest Canvases -->
+      <svg class="canvas" viewBox="0 0 500 800" aria-hidden="true">
+        <g class="treeWrapper4">
+          <use href="#t4" style="offset-distance: 0%;" />
+          <use href="#t4" style="offset-distance: 10%;" />
+          <use href="#t4" style="offset-distance: 20%;" />
+          <use href="#t4" style="offset-distance: 30%;" />
+          <use href="#t4" style="offset-distance: 40%;" />
+          <use href="#t4" style="offset-distance: 50%;" />
+          <use href="#t4" style="offset-distance: 60%;" />
+          <use href="#t4" style="offset-distance: 70%;" />
+          <use href="#t4" style="offset-distance: 80%;" />
+          <use href="#t4" style="offset-distance: 90%;" />
+          <use href="#t4" style="offset-distance: 100%;" />
+        </g>
+      </svg>
+
+      <svg class="canvas" viewBox="0 0 500 800" aria-hidden="true">
+        <g class="treeWrapper3">
+          <use href="#t3" style="offset-distance: 0%;" />
+          <use href="#t3" style="offset-distance: 12.5%;" />
+          <use href="#t3" style="offset-distance: 25%;" />
+          <use href="#t3" style="offset-distance: 37.5%;" />
+          <use href="#t3" style="offset-distance: 50%;" />
+          <use href="#t3" style="offset-distance: 62.5%;" />
+          <use href="#t3" style="offset-distance: 75%;" />
+          <use href="#t3" style="offset-distance: 87.5%;" />
+          <use href="#t3" style="offset-distance: 100%;" />
+        </g>
+      </svg>
+
+      <svg class="canvas" viewBox="0 0 500 800" aria-hidden="true">
+        <use href="#mist" fill="#ffffff" fill-opacity="0.45" stroke="none" filter="url(#blur25)" style="transform: translateY(-70px);" />
+        <g class="treeWrapper2">
+          <use href="#t2" style="offset-distance: 0%;" />
+          <use href="#t2" style="offset-distance: 14%;" />
+          <use href="#t2" style="offset-distance: 28%;" />
+          <use href="#t2" style="offset-distance: 42%;" />
+          <use href="#t2" style="offset-distance: 56%;" />
+          <use href="#t2" style="offset-distance: 70%;" />
+          <use href="#t2" style="offset-distance: 84%;" />
+          <use href="#t2" style="offset-distance: 100%;" />
+        </g>
+      </svg>
+
+      <svg class="canvas" viewBox="0 0 500 800" aria-hidden="true">
+        <use href="#mist" fill="#fef08a" fill-opacity="0.35" stroke="none" filter="url(#blur25)" />
+        <g class="treeWrapper1 treePath1">
+          <use href="#t1" style="offset-distance: 0%;" />
+          <use href="#t1" style="offset-distance: 18%;" />
+          <use href="#t1" style="offset-distance: 36%;" />
+          <use href="#t1" style="offset-distance: 54%;" />
+          <use href="#t1" style="offset-distance: 72%;" />
+          <use href="#t1" style="offset-distance: 90%;" />
+          <use href="#t1" style="offset-distance: 100%;" />
+        </g>
+      </svg>
+
+      <!-- Kraft Paper Torn Frame Masks -->
+      <div id="maskDivs" aria-hidden="true">
+        <div id="mDiv3" class="maskedDiv mover"><svg viewBox="0 0 500 800"><g><use href="#pt3" fill="none" /></g></svg></div>
+        <div id="mDiv2" class="maskedDiv mover"><svg viewBox="0 0 500 800"><g><use href="#pt2" fill="none" /></g></svg></div>
+        <div id="mDiv1" class="maskedDiv"><svg viewBox="0 0 500 800"><g><use href="#pt1" fill="none" /></g></svg></div>
+      </div>
+
+      <!-- Greeting Overlay -->
+      <div class="relative z-40 flex flex-col items-center text-center px-6 max-w-xl mx-auto">
+        <span class="p2-fade p2-delay-1 text-[11px] font-semibold tracking-[0.28em] uppercase text-champagne mb-4">
+          December 25 &middot; Special Edition
+        </span>
+
+        <h2 class="p2-fade p2-delay-1 font-display text-[clamp(2.8rem,9vw,5rem)] tracking-[0.06em] uppercase text-pine leading-none drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]">
+          WELCOME
+        </h2>
+
+        <p class="p2-fade p2-delay-2 font-script text-[clamp(2.8rem,9.5vw,5.2rem)] text-cranberry leading-[1.45] pb-2 mb-3 sm:mb-5 drop-shadow-[0_2px_12px_rgba(255,255,255,0.95)]">
+          Arpita
+        </p>
+
+        <p class="p2-fade p2-delay-2 font-serif italic text-base sm:text-lg text-champagne tracking-wide mb-7">
+          ~vir cookie
+        </p>
+
+        <div class="p2-fade p2-delay-3 mb-2">
+          <span class="strike-wrap font-serif text-xl sm:text-2xl text-[#3f3f46]">
+            Merry christmas ayu!
+            <span class="strike-line" aria-hidden="true"></span>
+          </span>
+        </div>
+
+        <p class="p2-fade p2-delay-4 font-serif italic text-base sm:text-lg text-[#71717a] mb-2">
+          oh sorry it&rsquo;s
+        </p>
+
+        <p class="p2-fade p2-delay-5 font-display text-[clamp(2rem,6.5vw,3.4rem)] tracking-[0.04em] uppercase text-pine drop-shadow-[0_2px_10px_rgba(255,255,255,0.9)]">
+          MARRY CHRISTMAS <span class="text-cranberry">XD!</span>
+        </p>
+      </div>
+
+      <button
+        id="scrollCueBtn"
+        type="button"
+        class="scroll-cue absolute bottom-7 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5 text-[10px] font-semibold tracking-[0.26em] uppercase text-pine/80 hover:text-cranberry cursor-pointer"
+        aria-label="Scroll to Section 2"
+      >
+        <span>Scroll</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- SECTION 2: GOJO POLAROID FRAME + YES/NO & REDIRECT -->
+    <div
+      id="section2"
+      class="home-section bg-[#f4efe7] border-t border-[#c4a37e]/35 px-6 py-20 sm:py-24 relative"
+      style="background-image: radial-gradient(circle at 50% 45%, rgba(255,253,249,0.85) 0%, rgba(244,239,231,0.92) 70%, rgba(232,223,208,0.85) 100%), radial-gradient(rgba(139,108,72,0.08) 1px, transparent 1px); background-size: 100% 100%, 24px 24px;"
+    >
+      <div class="absolute inset-4 sm:inset-7 pointer-events-none border border-[#a57f53]/25 rounded-[18px]" aria-hidden="true">
+        <svg class="absolute -top-[7px] -left-[7px] w-3.5 h-3.5 text-[#a88a5e]/60" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -top-[7px] -right-[7px] w-3.5 h-3.5 text-[#9e1b32]/45" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -bottom-[7px] -left-[7px] w-3.5 h-3.5 text-[#9e1b32]/45" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -bottom-[7px] -right-[7px] w-3.5 h-3.5 text-[#a88a5e]/60" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+      </div>
+
+      <div class="relative z-10 w-full max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-center gap-10 md:gap-14">
+        <!-- Polaroid Frame -->
+        <div class="gojo-polaroid w-full max-w-[300px] sm:max-w-[330px] rounded-lg p-3.5 pb-12 sm:p-4 sm:pb-14">
+          <div class="washi-tape" aria-hidden="true"></div>
+
+          <svg class="absolute -top-3.5 -right-3.5 w-11 h-11 z-10 pointer-events-none drop-shadow-sm" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 24 C20 12, 8 10, 6 18 C10 22, 16 26, 24 24 Z" fill="#2d5444" stroke="#1e3a2f" stroke-width="1"/>
+            <path d="M24 24 C32 10, 42 12, 42 20 C36 22, 30 26, 24 24 Z" fill="#3a6b57" stroke="#1e3a2f" stroke-width="1"/>
+            <circle cx="24" cy="24" r="4" fill="#9e1b32"/>
+            <circle cx="19" cy="27" r="3.2" fill="#b91c1c"/>
+            <circle cx="29" cy="27" r="3.2" fill="#b91c1c"/>
+          </svg>
+
+          <div class="relative w-full aspect-[4/5] rounded overflow-hidden bg-[#18181b] border border-[#a57f53]/25">
+            <img
+              id="gojoImg"
+              alt="Gojo wearing a Santa hat"
+              class="w-full h-full object-cover object-top hidden"
+            />
+            <div
+              id="gojoFallback"
+              class="w-full h-full flex flex-col items-center justify-center p-5 text-center"
+              style="background: radial-gradient(circle at 50% 35%, #27272a 0%, #141416 100%);"
+            >
+              <svg class="w-40 h-44 mb-2 drop-shadow-md" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M55 215 C60 175, 140 175, 145 215 Z" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+                <path d="M76 165 L76 188 C76 196, 124 196, 124 188 L124 165 Z" fill="#f5f5f5"/>
+                <path d="M62 108 C62 152, 82 174, 100 174 C118 174, 138 152, 138 108 Z" fill="#f8fafc" stroke="#18181b" stroke-width="2.5"/>
+                <path d="M74 118 Q84 113 92 118" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M108 118 Q116 113 126 118" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="83" cy="123" r="4.5" fill="#60a5fa" stroke="#1e293b" stroke-width="1.5"/>
+                <circle cx="117" cy="123" r="4.5" fill="#60a5fa" stroke="#1e293b" stroke-width="1.5"/>
+                <circle cx="84.5" cy="121.5" r="1.5" fill="#ffffff"/>
+                <circle cx="118.5" cy="121.5" r="1.5" fill="#ffffff"/>
+                <path d="M88 150 Q100 157 112 150" stroke="#18181b" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M52 104 L62 82 L68 96 L82 70 L90 92 L106 66 L112 90 L132 72 L134 94 L148 84 L142 112" fill="#f8fafc" stroke="#18181b" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M48 92 C48 36, 118 16, 148 64 C160 84, 166 106, 164 116 L146 118 C144 96, 134 78, 118 76 C94 72, 66 86, 54 98 Z" fill="#9e1b32" stroke="#5f0f1e" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="160" cy="122" r="14" fill="#ffffff" stroke="#e4e4e7" stroke-width="2"/>
+                <rect x="44" y="84" width="110" height="22" rx="11" fill="#ffffff" stroke="#e4e4e7" stroke-width="2" transform="rotate(-6 99 95)"/>
+              </svg>
+              <span class="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#e4e4e7]">
+                GOJO PHOTO HERE
+              </span>
+              <span class="text-[11px] text-[#a1a1aa] mt-1">
+                Paste URL in <code class="text-[#fde68a]">GOJO_IMAGE_SRC</code>
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between px-1">
+            <span class="font-serif italic text-xs text-[#866743]">dec 25 &middot; special delivery</span>
+            <span class="text-[10px] font-semibold tracking-[0.18em] uppercase text-cranberry">No. 02</span>
+          </div>
+        </div>
+
+        <!-- Typography + Interactive Yes / No & Redirect -->
+        <div class="flex flex-col items-center md:items-start text-center md:text-left max-w-sm w-full">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#9e1b32]/10 border border-[#9e1b32]/25 text-cranberry text-[10px] font-semibold tracking-[0.24em] uppercase mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-cranberry"></span>
+            Section 02 &middot; Surprise
+          </span>
+
+          <h3 class="font-display uppercase tracking-[0.06em] text-pine text-[clamp(2.6rem,8vw,4.1rem)] leading-[1.02] drop-shadow-[0_2px_0_rgba(255,255,255,0.8)]">
+            want a<br />
+            <span class="text-cranberry">gift</span>
+          </h3>
+
+          <p class="font-script text-pine text-[clamp(2rem,6vw,3rem)] leading-[1.35] -mt-1 md:ml-1 drop-shadow-[0_2px_6px_rgba(255,255,255,0.85)]">
+            by cookie
+          </p>
+
+          <div class="mt-6 w-24 h-px bg-gradient-to-r from-[#a57f53]/70 to-transparent"></div>
+
+          <p class="mt-3 font-serif italic text-sm text-[#866743] mb-6">
+            choose wisely&hellip;
+          </p>
+
+          <!-- Yes / No Buttons -->
+          <div id="giftChoiceWrap" class="flex flex-wrap items-center justify-center md:justify-start gap-3.5 w-full">
+            <button
+              id="giftYesBtn"
+              type="button"
+              class="gift-btn gift-yes-btn rounded-xl font-semibold tracking-wide cursor-pointer select-none px-7 py-3 text-base"
+            >
+              Yes
+            </button>
+
+            <button
+              id="giftNoBtn"
+              type="button"
+              class="gift-btn gift-no-btn rounded-xl font-medium tracking-wide cursor-pointer select-none px-6 py-3 text-sm"
+            >
+              No
+            </button>
+          </div>
+
+          <!-- Celebration / Redirect State -->
+          <div id="giftSuccessBox" class="hidden w-full flex-col items-center md:items-start mt-1 gift-pop-in">
+            <div class="w-full rounded-2xl bg-white/85 border border-[#a57f53]/35 px-5 py-4 shadow-sm text-center md:text-left">
+              <p class="font-display text-2xl sm:text-3xl tracking-wide text-cranberry uppercase mb-1">
+                YAY! Good choice XD
+              </p>
+              <p class="font-serif italic text-sm text-pine mb-3">
+                Taking you to your gift&hellip;
+              </p>
+              <div class="w-full h-1.5 bg-[#e7e0d2] rounded-full overflow-hidden mb-3.5">
+                <div id="redirectBar" class="h-full bg-gradient-to-r from-cranberry to-pine rounded-full"></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <a
+                  id="openGiftLink"
+                  href="A_Little_Christmas_Gift___For_Arpita.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cranberry hover:bg-cranberryDark text-white text-xs font-semibold tracking-wider uppercase shadow-sm transition-colors"
+                >
+                  Open Gift &rarr;
+                </a>
+                <button
+                  id="resetGiftChoiceBtn"
+                  type="button"
+                  class="text-xs font-medium text-[#866743] hover:text-cranberry underline underline-offset-4 transition-colors cursor-pointer"
+                >
+                  Reset choice
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: VARKA TENOR GIF + THANK YOU MESSAGE -->
+    <div
+      id="section3"
+      class="home-section bg-[#efeae0] border-t border-[#c4a37e]/35 px-6 py-20 sm:py-24 relative"
+      style="background-image: radial-gradient(circle at 50% 45%, rgba(255,253,249,0.78) 0%, rgba(239,234,224,0.92) 70%, rgba(226,217,201,0.88) 100%), radial-gradient(rgba(139,108,72,0.08) 1px, transparent 1px); background-size: 100% 100%, 24px 24px;"
+    >
+      <div class="absolute inset-4 sm:inset-7 pointer-events-none border border-[#a57f53]/25 rounded-[18px]" aria-hidden="true">
+        <svg class="absolute -top-[7px] -left-[7px] w-3.5 h-3.5 text-[#a88a5e]/60" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -top-[7px] -right-[7px] w-3.5 h-3.5 text-[#9e1b32]/45" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -bottom-[7px] -left-[7px] w-3.5 h-3.5 text-[#9e1b32]/45" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -bottom-[7px] -right-[7px] w-3.5 h-3.5 text-[#a88a5e]/60" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+      </div>
+
+      <div class="relative z-10 w-full max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-center gap-10 md:gap-14">
+        <!-- Left Column: Framed Kraft-Paper Card with Tenor Varka GIF -->
+        <div class="relative w-full max-w-[290px] sm:max-w-[320px] rounded-2xl bg-[#fffdf9] border border-[#a57f53]/35 p-3.5 sm:p-4 shadow-[0_4px_12px_rgba(45,84,68,0.08),0_24px_48px_-18px_rgba(45,84,68,0.2)] -rotate-1 hover:rotate-0 transition-transform duration-300">
+          <div class="washi-tape" aria-hidden="true"></div>
+          <div class="w-full rounded-xl overflow-hidden bg-[#f4efe7] border border-[#a57f53]/20">
+            <div class="tenor-gif-embed" data-postid="13215954285515041516" data-share-method="host" data-aspect-ratio="0.801205" data-width="100%">
+              <a href="https://tenor.com/view/varka-genshin-genshin-impact-genshin-meme-odette-genshin-gif-13215954285515041516">Varka Genshin GIF</a>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center justify-between px-1">
+            <span class="font-serif italic text-xs text-[#866743]">varka approves</span>
+            <span class="text-[10px] font-semibold tracking-[0.18em] uppercase text-cranberry">No. 03</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Thank You Message -->
+        <div class="flex flex-col items-center md:items-start text-center md:text-left max-w-md w-full">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#2d5444]/10 border border-[#2d5444]/25 text-pine text-[10px] font-semibold tracking-[0.24em] uppercase mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-pine"></span>
+            Section 03 &middot; Gratitude
+          </span>
+
+          <h3 class="font-display uppercase tracking-[0.04em] text-pine text-[clamp(2.2rem,6.5vw,3.5rem)] leading-[1.08] drop-shadow-[0_2px_0_rgba(255,255,255,0.85)]">
+            thank you for visiting this website
+          </h3>
+
+          <p class="font-script text-cranberry text-[clamp(2.6rem,8vw,4.2rem)] leading-[1.3] mt-1 -rotate-2 inline-block drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)]">
+            ayu!!!!
+          </p>
+
+          <div class="my-5 w-24 h-px bg-gradient-to-r from-[#a57f53]/70 to-transparent"></div>
+
+          <p class="font-serif italic text-base sm:text-lg text-champagne tracking-wide">
+            ~vir cookie
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: INTERACTIVE WRAPPED GIFT BOX -> DAINSLEIF LUMINE GIF -->
+    <div
+      id="section4"
+      class="home-section bg-[#f4efe7] border-t border-[#c4a37e]/35 px-6 py-20 sm:py-24 relative"
+      style="background-image: radial-gradient(circle at 50% 45%, rgba(255,253,249,0.85) 0%, rgba(244,239,231,0.92) 70%, rgba(232,223,208,0.85) 100%), radial-gradient(rgba(139,108,72,0.08) 1px, transparent 1px); background-size: 100% 100%, 24px 24px;"
+    >
+      <div class="absolute inset-4 sm:inset-7 pointer-events-none border border-[#a57f53]/25 rounded-[18px]" aria-hidden="true">
+        <svg class="absolute -top-[7px] -left-[7px] w-3.5 h-3.5 text-[#a88a5e]/60" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -top-[7px] -right-[7px] w-3.5 h-3.5 text-[#9e1b32]/45" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -bottom-[7px] -left-[7px] w-3.5 h-3.5 text-[#9e1b32]/45" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -bottom-[7px] -right-[7px] w-3.5 h-3.5 text-[#a88a5e]/60" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+      </div>
+
+      <div id="s4GiftContainer" class="relative z-10 w-full max-w-md mx-auto flex flex-col items-center text-center">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#9e1b32]/10 border border-[#9e1b32]/25 text-cranberry text-[10px] font-semibold tracking-[0.24em] uppercase mb-5">
+          <span class="w-1.5 h-1.5 rounded-full bg-cranberry"></span>
+          Section 04 &middot; Final Surprise
+        </span>
+
+        <h3 class="font-display uppercase tracking-[0.05em] text-pine text-[clamp(2.2rem,6.5vw,3.4rem)] leading-[1.08] mb-2 drop-shadow-[0_2px_0_rgba(255,255,255,0.85)]">
+          One More <span class="text-cranberry">Gift</span>
+        </h3>
+
+        <p class="font-serif italic text-sm sm:text-base text-[#866743] mb-8">
+          I guess u would like this 😭
+        </p>
+
+        <!-- Wrapped Gift Box -->
+        <div id="s4GiftBoxWrap" class="flex flex-col items-center">
+          <button
+            id="s4GiftBoxBtn"
+            type="button"
+            aria-label="Double click the gift box to open"
+            class="s4-gift-btn relative w-48 h-44 flex items-center justify-center cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c5a365]/60 rounded-2xl"
+          >
+            <svg class="w-48 h-44 overflow-visible" viewBox="0 0 180 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="s4BoxRed" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#9e1b32"/>
+                  <stop offset="55%" stop-color="#841629"/>
+                  <stop offset="100%" stop-color="#610d1b"/>
+                </linearGradient>
+                <linearGradient id="s4LidRed" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#b91c1c"/>
+                  <stop offset="100%" stop-color="#7f1d1d"/>
+                </linearGradient>
+                <linearGradient id="s4GoldV" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#9e7c3f"/>
+                  <stop offset="30%" stop-color="#e8d6ad"/>
+                  <stop offset="50%" stop-color="#f5e7c4"/>
+                  <stop offset="72%" stop-color="#c5a365"/>
+                  <stop offset="100%" stop-color="#8e6d34"/>
+                </linearGradient>
+                <linearGradient id="s4GoldH" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#9e7c3f"/>
+                  <stop offset="32%" stop-color="#f0dfba"/>
+                  <stop offset="70%" stop-color="#c5a365"/>
+                  <stop offset="100%" stop-color="#8e6d34"/>
+                </linearGradient>
+                <radialGradient id="s4Shadow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#2c1d18" stop-opacity="0.3"/>
+                  <stop offset="60%" stop-color="#2c1d18" stop-opacity="0.1"/>
+                  <stop offset="100%" stop-color="#2c1d18" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <ellipse cx="90" cy="142" rx="68" ry="9" fill="url(#s4Shadow)"/>
+
+              <g>
+                <rect x="30" y="64" width="120" height="74" rx="4" fill="url(#s4BoxRed)"/>
+                <rect x="31" y="65" width="118" height="72" rx="3" stroke="rgba(255,244,230,0.14)" stroke-width="1"/>
+                <rect x="30" y="95" width="120" height="12" fill="url(#s4GoldH)"/>
+                <rect x="82" y="64" width="16" height="74" fill="url(#s4GoldV)"/>
+              </g>
+
+              <g class="s4-gift-lid">
+                <path d="M84 44 L70 67 L76 64 L80 70 L89 45 Z" fill="url(#s4GoldV)"/>
+                <path d="M96 44 L110 67 L104 64 L100 70 L91 45 Z" fill="url(#s4GoldV)"/>
+                <rect x="23" y="45" width="134" height="21" rx="3" fill="url(#s4LidRed)"/>
+                <rect x="24" y="46" width="132" height="19" rx="2.5" stroke="rgba(255,244,230,0.16)" stroke-width="1"/>
+                <rect x="81" y="45" width="18" height="21" fill="url(#s4GoldV)"/>
+                <path d="M89 44 C70 16, 44 22, 52 39 C57 48, 77 46, 89 44 Z" fill="url(#s4GoldV)"/>
+                <path d="M91 44 C110 16, 136 22, 128 39 C123 48, 103 46, 91 44 Z" fill="url(#s4GoldV)"/>
+                <rect x="83" y="36" width="14" height="12" rx="4" fill="url(#s4GoldV)" stroke="#8e6d34" stroke-width="0.6"/>
+              </g>
+            </svg>
+          </button>
+
+          <p id="s4GiftHint" class="mt-2 text-xs font-semibold tracking-[0.18em] uppercase text-[#866743] transition-colors duration-200">
+            Double click the gift box!
+          </p>
+        </div>
+
+        <!-- Revealed Tenor Dainsleif Lumine GIF Card -->
+        <div id="s4GiftReveal" class="s4-reveal-wrap w-full max-w-[300px] sm:max-w-[320px]">
+          <div class="relative rounded-2xl bg-[#fffdf9] border border-[#c5a365]/40 p-3.5 shadow-[0_6px_20px_rgba(45,84,68,0.08),0_22px_44px_-18px_rgba(45,84,68,0.2)]">
+            <div class="w-full rounded-xl overflow-hidden bg-[#f4efe7] border border-[#a57f53]/20">
+              <div class="tenor-gif-embed" data-postid="17940149075014321792" data-share-method="host" data-aspect-ratio="1" data-width="100%">
+                <a href="https://tenor.com/view/dainsleif-lumine-dainslumi-gif-gif-17940149075014321792">Dainsleif Lumine GIF</a>
+              </div>
+            </div>
+            <div class="mt-3 flex items-center justify-between px-1">
+              <span class="font-serif italic text-xs text-[#866743]">for ayu &middot; keepsake</span>
+              <button
+                id="s4CloseGiftBtn"
+                type="button"
+                class="text-[11px] font-semibold tracking-[0.08em] uppercase text-cranberry hover:text-cranberryDark underline underline-offset-4 transition-colors cursor-pointer"
+              >
+                Close gift / Replay
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: THANK YOU & BEST YEAR 2027 FINALE -->
+    <div
+      id="section5"
+      class="home-section bg-[#f8f7f3] border-t border-[#c4a37e]/35 px-6 py-20 sm:py-24 relative"
+      style="background-image: radial-gradient(circle at 50% 45%, rgba(255,253,249,0.95) 0%, rgba(248,247,243,0.88) 62%, rgba(235,227,215,0.85) 100%), radial-gradient(rgba(139,108,72,0.08) 1px, transparent 1px); background-size: 100% 100%, 24px 24px;"
+    >
+      <!-- Inset Hairline Border + 4 Corner Stars -->
+      <div class="absolute inset-4 sm:inset-7 pointer-events-none border border-[#a57f53]/28 rounded-[18px]" aria-hidden="true">
+        <svg class="absolute -top-[7px] -left-[7px] w-3.5 h-3.5 text-[#a88a5e]/65" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -top-[7px] -right-[7px] w-3.5 h-3.5 text-[#9e1b32]/50" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -bottom-[7px] -left-[7px] w-3.5 h-3.5 text-[#9e1b32]/50" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+        <svg class="absolute -bottom-[7px] -right-[7px] w-3.5 h-3.5 text-[#a88a5e]/65" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z"/>
+        </svg>
+      </div>
+
+      <!-- Subtle Floating Champagne-Gold Sparkles & Botanical Accents -->
+      <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <svg class="s5-sparkle absolute top-[18%] left-[14%] w-5 h-5 text-[#c5a365]" style="--s5-dur: 4.2s; --s5-delay: 0s;" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+        </svg>
+        <svg class="s5-sparkle absolute top-[22%] right-[16%] w-4 h-4 text-[#9e1b32]/55" style="--s5-dur: 5.1s; --s5-delay: -1.4s;" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+        </svg>
+        <svg class="s5-sparkle absolute bottom-[22%] left-[18%] w-3.5 h-3.5 text-[#c5a365]" style="--s5-dur: 4.8s; --s5-delay: -2.2s;" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+        </svg>
+        <svg class="s5-sparkle absolute bottom-[20%] right-[15%] w-5 h-5 text-[#c5a365]/85" style="--s5-dur: 3.9s; --s5-delay: -0.7s;" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+        </svg>
+
+        <svg class="botanical-sway hidden sm:block absolute bottom-6 left-6 w-28 h-auto text-[#2d5444]/25" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <path d="M10 110 C 30 78, 56 50, 96 24"/>
+          <path d="M34 80 L18 68 M48 64 L66 68 M66 46 L52 34 M80 34 L98 38"/>
+          <circle cx="48" cy="64" r="2.8" fill="#9e1b32" fill-opacity="0.55" stroke="none"/>
+          <circle cx="80" cy="34" r="2.4" fill="#c5a365" fill-opacity="0.7" stroke="none"/>
+        </svg>
+        <svg class="botanical-sway hidden sm:block absolute top-6 right-6 w-28 h-auto text-[#2d5444]/25 rotate-180" style="animation-delay: -3.5s;" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <path d="M10 110 C 30 78, 56 50, 96 24"/>
+          <path d="M34 80 L18 68 M48 64 L66 68 M66 46 L52 34 M80 34 L98 38"/>
+          <circle cx="48" cy="64" r="2.8" fill="#9e1b32" fill-opacity="0.55" stroke="none"/>
+          <circle cx="80" cy="34" r="2.4" fill="#c5a365" fill-opacity="0.7" stroke="none"/>
+        </svg>
+      </div>
+
+      <!-- Centered Closing Card -->
+      <div class="relative z-10 w-full max-w-xl mx-auto flex flex-col items-center text-center bg-[#fffdf9]/85 backdrop-blur-[2px] border border-[#a57f53]/30 rounded-3xl px-7 py-12 sm:px-12 sm:py-14 shadow-[0_6px_22px_rgba(45,84,68,0.06),0_26px_54px_-22px_rgba(45,84,68,0.18)]">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#2d5444]/10 border border-[#2d5444]/20 text-pine text-[10px] font-semibold tracking-[0.26em] uppercase mb-5">
+          December 25 &middot; 2026 &rarr; 2027
+        </span>
+
+        <h3 class="font-display uppercase tracking-[0.06em] text-pine text-[clamp(2.8rem,9vw,4.6rem)] leading-none drop-shadow-[0_2px_0_rgba(255,255,255,0.85)]">
+          THANK YOU
+        </h3>
+
+        <p class="mt-3 font-serif italic text-lg sm:text-xl text-[#52525b] leading-relaxed">
+          I hope you get the best year
+        </p>
+
+        <!-- Highlighted 2027 Centerpiece -->
+        <div class="relative my-3 flex items-center justify-center gap-3">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#c5a365]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+          </svg>
+          <span class="s5-year-shimmer font-display text-[clamp(4rem,13vw,6.4rem)] leading-none tracking-[0.04em] select-none">
+            2027
+          </span>
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#c5a365]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+          </svg>
+        </div>
+
+        <p class="mt-1 font-serif italic text-base sm:text-lg text-[#71717a] leading-relaxed">
+          I hope ur comfortable with me!!
+        </p>
+
+        <div class="w-28 h-px bg-gradient-to-r from-transparent via-[#c5a365]/80 to-transparent my-4"></div>
+
+        <p class="font-script text-2xl sm:text-3xl text-cranberry tracking-wide mb-8">
+          ~vir cookie
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            id="s5BackToTopBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-pine hover:bg-[#234336] text-[#fffdf9] text-xs font-semibold tracking-[0.16em] uppercase shadow-sm transition-all duration-150 active:scale-[0.98] cursor-pointer"
+          >
+            Back to top &uarr;
+          </button>
+
+          <button
+            id="s5LockReplayBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-[#f8f7f3] border border-[#a57f53]/40 text-[#866743] hover:text-cranberry text-xs font-semibold tracking-[0.14em] uppercase transition-all duration-150 active:scale-[0.98] cursor-pointer"
+          >
+            Lock / Replay
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // TOP-LEVEL CONFIGURABLE CONSTANTS
+    // =========================================================================
+    const CORRECT_PIN = "67";
+    const FLOWER_IMAGE_SRC = "";
+    const GOJO_IMAGE_SRC = "";
+    const GIFT_REDIRECT_URL = "A_Little_Christmas_Gift___For_Arpita.html";
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const page1Decor = document.getElementById('page1Decor');
+      const lockScreen = document.getElementById('lockScreen');
+      const lockCard = document.getElementById('lockCard');
+      const mainScreen = document.getElementById('mainScreen');
+      const section1 = document.getElementById('section1');
+      const pinForm = document.getElementById('pinForm');
+      const digit1 = document.getElementById('digit1');
+      const digit2 = document.getElementById('digit2');
+      const errorMsg = document.getElementById('errorMsg');
+      const lockAgainBtn = document.getElementById('lockAgainBtn');
+      const scrollCueBtn = document.getElementById('scrollCueBtn');
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      const flowerCanvas = document.getElementById('flowerOverlay');
+      const flowerCtx = flowerCanvas.getContext('2d');
+
+      let snowPaused = false;
+      let isTransitioning = false;
+      let snowParticles = [];
+      let snowW = 0;
+      let snowH = 0;
+
+      // =======================================================================
+      // 1. AMBIENT SNOW / SPARKLE CANVAS
+      // =======================================================================
+      function resizeSnow() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowW = window.innerWidth;
+        snowH = window.innerHeight;
+        snowCanvas.width = Math.floor(snowW * dpr);
+        snowCanvas.height = Math.floor(snowH * dpr);
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSnow() {
+        const count = snowW < 640 ? 45 : 80;
+        snowParticles = [];
+        for (let i = 0; i < count; i++) {
+          const r = Math.random();
+          let color = 'rgba(255,255,255,0.85)';
+          if (r > 0.78) color = 'rgba(180,145,88,0.45)';
+          else if (r > 0.65) color = 'rgba(158,27,50,0.32)';
+          snowParticles.push({
+            x: Math.random() * snowW,
+            y: Math.random() * snowH,
+            size: 1.5 + Math.random() * 2.8,
+            speedY: 0.35 + Math.random() * 0.85,
+            speedX: (Math.random() - 0.5) * 0.4,
+            drift: Math.random() * Math.PI * 2,
+            color,
+          });
+        }
+      }
+
+      function animateSnow() {
+        requestAnimationFrame(animateSnow);
+        if (snowPaused) return;
+        snowCtx.clearRect(0, 0, snowW, snowH);
+        for (let i = 0; i < snowParticles.length; i++) {
+          const p = snowParticles[i];
+          p.drift += 0.012;
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.drift) * 0.25;
+          if (p.y > snowH + 10) {
+            p.y = -10;
+            p.x = Math.random() * snowW;
+          }
+          if (p.x > snowW + 10) p.x = -10;
+          if (p.x < -10) p.x = snowW + 10;
+
+          snowCtx.beginPath();
+          snowCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          snowCtx.fillStyle = p.color;
+          snowCtx.fill();
+        }
+      }
+
+      // =======================================================================
+      // 2. FLOWER BURST TRANSITION (7 BOTANICAL PEONY/CAMELLIA PALETTES)
+      // =======================================================================
+      const FLOWER_PALETTES = [
+        { outer: '#9E1B32', mid: '#C83E53', inner: '#F2B8C2', core: '#EAB308' },
+        { outer: '#B91C1C', mid: '#DC2626', inner: '#FCA5A5', core: '#FDE047' },
+        { outer: '#881337', mid: '#BE123C', inner: '#FDA4AF', core: '#F59E0B' },
+        { outer: '#2D5444', mid: '#417C63', inner: '#A7C4B5', core: '#FDE68A' },
+        { outer: '#A88A5E', mid: '#C4A37E', inner: '#EDE0CE', core: '#9E1B32' },
+        { outer: '#D9777F', mid: '#F0A6AD', inner: '#FCE4E6', core: '#D97706' },
+        { outer: '#7F1D1D', mid: '#991B1B', inner: '#FECACA', core: '#FBBF24' },
+      ];
+
+      let flowerSprites = [];
+
+      function drawProceduralPeony(palette, size = 180) {
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const c = off.getContext('2d');
+        const cx = size / 2;
+        const cy = size / 2;
+
+        function drawRing(count, rDist, rx, ry, color, rotOffset, shadowBlur) {
+          c.save();
+          c.translate(cx, cy);
+          c.rotate(rotOffset);
+          c.fillStyle = color;
+          if (shadowBlur) {
+            c.shadowColor = 'rgba(24,24,27,0.18)';
+            c.shadowBlur = shadowBlur;
+          }
+          for (let i = 0; i < count; i++) {
+            c.save();
+            c.rotate((i / count) * Math.PI * 2);
+            c.beginPath();
+            c.ellipse(0, -rDist, rx, ry, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+          }
+          c.restore();
+        }
+
+        drawRing(8, size * 0.24, size * 0.16, size * 0.22, palette.outer, 0.1, 6);
+        drawRing(7, size * 0.17, size * 0.13, size * 0.18, palette.mid, 0.45, 4);
+        drawRing(6, size * 0.10, size * 0.10, size * 0.13, palette.inner, 0.2, 2);
+
+        // Golden stamen core
+        c.beginPath();
+        c.arc(cx, cy, size * 0.08, 0, Math.PI * 2);
+        c.fillStyle = palette.core;
+        c.fill();
+
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2;
+          const sx = cx + Math.cos(ang) * size * 0.055;
+          const sy = cy + Math.sin(ang) * size * 0.055;
+          c.beginPath();
+          c.arc(sx, sy, size * 0.018, 0, Math.PI * 2);
+          c.fillStyle = '#FFFDF9';
+          c.fill();
+        }
+        return off;
+      }
+
+      function buildFlowerSprites() {
+        if (FLOWER_IMAGE_SRC && FLOWER_IMAGE_SRC.trim() !== '') {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            flowerSprites = [img];
+          };
+          img.onerror = () => {
+            flowerSprites = FLOWER_PALETTES.map((p) => drawProceduralPeony(p, 180));
+          };
+          img.src = FLOWER_IMAGE_SRC.trim();
+        } else {
+          flowerSprites = FLOWER_PALETTES.map((p) => drawProceduralPeony(p, 180));
+        }
+      }
+
+      function triggerFlowerBurst(onReveal) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        snowPaused = true;
+
+        if (!flowerSprites.length) {
+          flowerSprites = FLOWER_PALETTES.map((p) => drawProceduralPeony(p, 180));
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        flowerCanvas.width = Math.floor(w * dpr);
+        flowerCanvas.height = Math.floor(h * dpr);
+        flowerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Dense jittered hexagonal lattice covering -15vw..115vw and -15vh..115vh
+        const spacing = w < 640 ? 78 : 108;
+        const rowH = spacing * 0.86;
+        const startX = -w * 0.15;
+        const endX = w * 1.15;
+        const startY = -h * 0.15;
+        const endY = h * 1.15;
+
+        const blooms = [];
+        let row = 0;
+        for (let y = startY; y <= endY; y += rowH) {
+          const offsetX = row % 2 === 1 ? spacing / 2 : 0;
+          for (let x = startX; x <= endX; x += spacing) {
+            const jx = x + offsetX + (Math.random() - 0.5) * spacing * 0.45;
+            const jy = y + (Math.random() - 0.5) * rowH * 0.45;
+            const dir = jx < w / 2 ? -1 : 1;
+            blooms.push({
+              x: jx,
+              y: jy,
+              size: spacing * (1.25 + Math.random() * 0.65),
+              rot: Math.random() * Math.PI * 2,
+              spin: (Math.random() - 0.5) * 0.5,
+              sprite: flowerSprites[Math.floor(Math.random() * flowerSprites.length)],
+              delay: Math.random() * 0.25,
+              dir,
+              exitDist: (w * 0.72 + Math.random() * w * 0.35) * dir,
+            });
+          }
+          row++;
+        }
+
+        let revealed = false;
+        let finished = false;
+        const tStart = performance.now();
+        const totalDur = 2100;
+
+        // 3.2s failsafe timeout so the user is never stuck
+        const failsafeTimer = setTimeout(() => {
+          if (finished) return;
+          finished = true;
+          flowerCtx.clearRect(0, 0, w, h);
+          if (!revealed && typeof onReveal === 'function') {
+            revealed = true;
+            onReveal();
+          }
+          snowPaused = false;
+          isTransitioning = false;
+        }, 3200);
+
+        function easeOutBack(t) {
+          const c1 = 1.70158;
+          const c3 = c1 + 1;
+          return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+        }
+
+        function easeInCubic(t) {
+          return t * t * t;
+        }
+
+        function frame(now) {
+          if (finished) return;
+          const elapsed = now - tStart;
+          const p = Math.min(elapsed / totalDur, 1);
+
+          flowerCtx.clearRect(0, 0, w, h);
+
+          // Switch screens at peak bloom (~42%)
+          if (!revealed && p >= 0.42) {
+            revealed = true;
+            if (typeof onReveal === 'function') onReveal();
+          }
+
+          for (let i = 0; i < blooms.length; i++) {
+            const b = blooms[i];
+            let scale = 0;
+            let tx = b.x;
+            let ty = b.y;
+            let alpha = 1;
+
+            if (p < 0.42) {
+              const local = Math.max(0, Math.min(1, (p - b.delay * 0.5) / 0.28));
+              scale = easeOutBack(local);
+              alpha = Math.min(1, local * 1.4);
+            } else if (p < 0.56) {
+              scale = 1 + Math.sin(elapsed * 0.008 + i) * 0.04;
+              ty += Math.cos(elapsed * 0.006 + i) * 3;
+            } else {
+              const exitT = (p - 0.56) / 0.44;
+              const eased = easeInCubic(exitT);
+              scale = 1 - eased * 0.18;
+              tx += b.exitDist * eased;
+              ty += Math.sin(i) * 40 * eased;
+              alpha = Math.max(0, 1 - eased * 1.05);
+            }
+
+            if (scale <= 0.01 || alpha <= 0.01) continue;
+
+            flowerCtx.save();
+            flowerCtx.globalAlpha = alpha;
+            flowerCtx.translate(tx, ty);
+            flowerCtx.rotate(b.rot + b.spin * p);
+            const drawSize = b.size * scale;
+            flowerCtx.drawImage(b.sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+            flowerCtx.restore();
+          }
+
+          if (p < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            finished = true;
+            clearTimeout(failsafeTimer);
+            flowerCtx.clearRect(0, 0, w, h);
+            snowPaused = false;
+            isTransitioning = false;
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // =======================================================================
+      // 3. PAGE 1 PIN LOCK LOGIC
+      // =======================================================================
+      function clearError() {
+        errorMsg.style.opacity = '0';
+        digit1.classList.remove('error-state');
+        digit2.classList.remove('error-state');
+      }
+
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.style.opacity = '1';
+        digit1.classList.add('error-state');
+        digit2.classList.add('error-state');
+        lockCard.classList.remove('animate-shake');
+        void lockCard.offsetWidth;
+        lockCard.classList.add('animate-shake');
+        setTimeout(() => {
+          digit1.value = '';
+          digit2.value = '';
+          digit1.focus();
+        }, 360);
+      }
+
+      function unlockHome() {
+        page1Decor.classList.add('screen-hidden');
+        lockScreen.classList.add('screen-hidden');
+        mainScreen.classList.remove('screen-hidden');
+        mainScreen.scrollTop = 0;
+        requestAnimationFrame(() => {
+          section1.classList.add('reveal-active');
+        });
+      }
+
+      function attemptUnlock() {
+        const entered = `${digit1.value.trim()}${digit2.value.trim()}`;
+        if (entered.length < 2) {
+          showError('Please enter both digits.');
+          return;
+        }
+        if (entered === CORRECT_PIN) {
+          clearError();
+          digit1.blur();
+          digit2.blur();
+          triggerFlowerBurst(unlockHome);
+        } else {
+          showError('Nope! Try guessing Cookie’s age again.');
+        }
+      }
+
+      [digit1, digit2].forEach((input, idx) => {
+        input.addEventListener('input', (e) => {
+          clearError();
+          const cleaned = e.target.value.replace(/\D/g, '').slice(0, 1);
+          e.target.value = cleaned;
+          if (cleaned && idx === 0) digit2.focus();
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !e.target.value && idx === 1) {
+            digit1.focus();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            attemptUnlock();
+          }
+        });
+
+        input.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+          if (pasted.length >= 1) digit1.value = pasted[0];
+          if (pasted.length >= 2) digit2.value = pasted[1];
+          clearError();
+          if (pasted.length >= 2) digit2.focus();
+        });
+      });
+
+      pinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        attemptUnlock();
+      });
+
+      lockAgainBtn.addEventListener('click', () => {
+        triggerFlowerBurst(() => {
+          section1.classList.remove('reveal-active');
+          mainScreen.classList.add('screen-hidden');
+          page1Decor.classList.remove('screen-hidden');
+          lockScreen.classList.remove('screen-hidden');
+          digit1.value = '';
+          digit2.value = '';
+          clearError();
+          setTimeout(() => digit1.focus(), 80);
+        });
+      });
+
+      const s5LockReplayBtn = document.getElementById('s5LockReplayBtn');
+      if (s5LockReplayBtn) {
+        s5LockReplayBtn.addEventListener('click', () => {
+          lockAgainBtn.click();
+        });
+      }
+
+      const s5BackToTopBtn = document.getElementById('s5BackToTopBtn');
+      if (s5BackToTopBtn) {
+        s5BackToTopBtn.addEventListener('click', () => {
+          if (section1) section1.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+
+      // =======================================================================
+      // 4. SECTION 1: PAPER-CUT WINTER FOREST PARALLAX
+      // =======================================================================
+      function initSection1Parallax() {
+        if (!section1) return;
+
+        // Explicitly distribute trees along their offset-path for Safari/WebKit compatibility
+        section1.querySelectorAll('g[class^="treeWrapper"]').forEach((group) => {
+          const uses = [...group.querySelectorAll('use')];
+          const total = uses.length;
+          uses.forEach((useEl, idx) => {
+            const pct = total > 1 ? (idx / (total - 1)) * 100 : 50;
+            useEl.style.offsetDistance = `${pct}%`;
+          });
+        });
+
+        const movers = [...section1.querySelectorAll('.mover')].reverse();
+        const canvases = [...section1.querySelectorAll('svg.canvas')];
+        const layers = [...movers, ...canvases];
+        const layerCount = layers.length;
+        if (!layerCount) return;
+
+        function applyParallax(clientX, clientY) {
+          const w = section1.offsetWidth || window.innerWidth;
+          const h = section1.offsetHeight || window.innerHeight;
+          const offsetX = (w / 2 - clientX) / w;
+          const offsetY = (h / 2 - clientY) / h;
+
+          layers.forEach((layer, i) => {
+            const ratio = ((i + 1) / layerCount) * 30;
+            let xTrans = offsetX * ratio;
+            let yTrans = offsetY * ratio;
+            if (i < 2) {
+              xTrans *= -2;
+              yTrans *= -2;
+            }
+            if (window.gsap && typeof window.gsap.to === 'function') {
+              window.gsap.to(layer, {
+                duration: 2.2,
+                '--xTrans': `${xTrans.toFixed(2)}px`,
+                '--yTrans': `${yTrans.toFixed(2)}px`,
+                ease: 'power2.out',
+                overwrite: 'auto',
+              });
+            } else {
+              layer.style.setProperty('--xTrans', `${xTrans.toFixed(2)}px`);
+              layer.style.setProperty('--yTrans', `${yTrans.toFixed(2)}px`);
+            }
+          });
+        }
+
+        section1.addEventListener('mousemove', (e) => {
+          applyParallax(e.clientX, e.clientY);
+        }, { passive: true });
+
+        section1.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) {
+            applyParallax(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+      }
+
+      // =======================================================================
+      // 5. SECTION 2: GOJO IMAGE LOADER & GROWING YES / SHRINKING NO BUTTONS
+      // =======================================================================
+      function initSection2Image() {
+        const gojoImg = document.getElementById('gojoImg');
+        const gojoFallback = document.getElementById('gojoFallback');
+        if (!gojoImg || !gojoFallback) return;
+
+        if (GOJO_IMAGE_SRC && GOJO_IMAGE_SRC.trim() !== '') {
+          gojoImg.onload = () => {
+            gojoImg.classList.remove('hidden');
+            gojoFallback.classList.add('hidden');
+          };
+          gojoImg.onerror = () => {
+            gojoImg.classList.add('hidden');
+            gojoFallback.classList.remove('hidden');
+          };
+          gojoImg.src = GOJO_IMAGE_SRC.trim();
+        }
+      }
+
+      function spawnConfettiAt(containerEl, originEl, count = 34) {
+        const colors = ['#9e1b32', '#e11d48', '#eab308', '#facc15', '#2d5444', '#c4a37e', '#ffffff'];
+        const cRect = containerEl.getBoundingClientRect();
+        const oRect = originEl.getBoundingClientRect();
+        const originX = oRect.left - cRect.left + oRect.width / 2;
+        const originY = oRect.top - cRect.top + oRect.height / 2;
+
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          const size = 5 + Math.random() * 8;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 60 + Math.random() * 190;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 55;
+          const rot = (Math.random() - 0.5) * 720;
+          const dur = 0.8 + Math.random() * 0.55;
+
+          piece.style.width = `${size}px`;
+          piece.style.height = `${Math.random() > 0.45 ? size * 0.55 : size}px`;
+          piece.style.left = `${originX}px`;
+          piece.style.top = `${originY}px`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.borderRadius = Math.random() > 0.5 ? '999px' : '2px';
+          piece.style.setProperty('--tx', `${tx}px`);
+          piece.style.setProperty('--ty', `${ty}px`);
+          piece.style.setProperty('--rot', `${rot}deg`);
+          piece.style.setProperty('--dur', `${dur}s`);
+
+          containerEl.appendChild(piece);
+          setTimeout(() => piece.remove(), dur * 1000 + 80);
+        }
+      }
+
+      function initSection2GiftButtons() {
+        const section2 = document.getElementById('section2');
+        const choiceWrap = document.getElementById('giftChoiceWrap');
+        const yesBtn = document.getElementById('giftYesBtn');
+        const noBtn = document.getElementById('giftNoBtn');
+        const successBox = document.getElementById('giftSuccessBox');
+        const redirectBar = document.getElementById('redirectBar');
+        const openGiftLink = document.getElementById('openGiftLink');
+        const resetBtn = document.getElementById('resetGiftChoiceBtn');
+
+        if (!section2 || !choiceWrap || !yesBtn || !noBtn || !successBox) return;
+
+        if (openGiftLink) openGiftLink.href = GIFT_REDIRECT_URL;
+
+        const noMessages = [
+          'Are you sure?',
+          'Really?',
+          'Think again!',
+          'Last chance!',
+          "C'mon Arpita!",
+          'Pretty please?',
+          'Nice try XD',
+        ];
+        let noCount = 0;
+        let redirectTimer = null;
+
+        noBtn.addEventListener('click', () => {
+          noCount++;
+          const msgIdx = Math.min(noCount - 1, noMessages.length - 1);
+          noBtn.textContent = noMessages[msgIdx];
+
+          const yesFont = Math.min(16 + noCount * 4, 42);
+          const yesPadX = Math.min(28 + noCount * 8, 68);
+          const yesPadY = Math.min(12 + noCount * 4, 28);
+          yesBtn.style.fontSize = `${yesFont}px`;
+          yesBtn.style.padding = `${yesPadY}px ${yesPadX}px`;
+          yesBtn.style.transform = `scale(${Math.min(1 + noCount * 0.06, 1.35)})`;
+
+          const noScale = Math.max(0.68, 1 - noCount * 0.05);
+          noBtn.style.transform = `scale(${noScale})`;
+          if (noCount >= 5) {
+            noBtn.style.opacity = `${Math.max(0.45, 1 - (noCount - 4) * 0.14)}`;
+          }
+        });
+
+        yesBtn.addEventListener('click', () => {
+          spawnConfettiAt(section2, yesBtn, 42);
+          choiceWrap.classList.add('hidden');
+          successBox.classList.remove('hidden');
+          successBox.classList.add('flex');
+
+          if (redirectBar) {
+            redirectBar.classList.remove('redirect-progress-bar');
+            void redirectBar.offsetWidth;
+            redirectBar.classList.add('redirect-progress-bar');
+          }
+
+          clearTimeout(redirectTimer);
+          redirectTimer = setTimeout(() => {
+            try {
+              const win = window.open(GIFT_REDIRECT_URL, '_blank', 'noopener,noreferrer');
+              if (!win) {
+                window.location.href = GIFT_REDIRECT_URL;
+              }
+            } catch (err) {
+              // Sandbox may block navigation; manual Open Gift link remains ready.
+            }
+          }, 1400);
+        });
+
+        resetBtn.addEventListener('click', () => {
+          clearTimeout(redirectTimer);
+          noCount = 0;
+          noBtn.textContent = 'No';
+          noBtn.style.transform = '';
+          noBtn.style.opacity = '';
+          yesBtn.style.fontSize = '';
+          yesBtn.style.padding = '';
+          yesBtn.style.transform = '';
+          successBox.classList.add('hidden');
+          successBox.classList.remove('flex');
+          choiceWrap.classList.remove('hidden');
+        });
+      }
+
+      // =======================================================================
+      // 6. SECTION 4: INTERACTIVE GIFT BOX (DOUBLE-CLICK / DOUBLE-TAP)
+      // =======================================================================
+      function initSection4GiftBox() {
+        const section4 = document.getElementById('section4');
+        const container = document.getElementById('s4GiftContainer');
+        const boxWrap = document.getElementById('s4GiftBoxWrap');
+        const boxBtn = document.getElementById('s4GiftBoxBtn');
+        const hint = document.getElementById('s4GiftHint');
+        const reveal = document.getElementById('s4GiftReveal');
+        const closeBtn = document.getElementById('s4CloseGiftBtn');
+
+        if (!section4 || !container || !boxWrap || !boxBtn || !hint || !reveal || !closeBtn) return;
+
+        let isOpen = false;
+        let lastTapTime = 0;
+
+        function openS4Gift() {
+          if (isOpen) return;
+          isOpen = true;
+          spawnConfettiAt(section4, boxBtn, 40);
+          container.classList.add('s4-gift-open');
+          setTimeout(() => {
+            boxWrap.classList.add('hidden');
+            reveal.classList.add('is-open');
+          }, 340);
+        }
+
+        function nudgeS4Hint() {
+          if (isOpen) return;
+          boxBtn.classList.remove('s4-gift-wiggle');
+          void boxBtn.offsetWidth;
+          boxBtn.classList.add('s4-gift-wiggle');
+          hint.textContent = 'Double click to open!';
+          hint.classList.add('text-cranberry');
+          setTimeout(() => {
+            hint.classList.remove('text-cranberry');
+            if (!isOpen) hint.textContent = 'Double click the gift box!';
+          }, 950);
+        }
+
+        boxBtn.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          openS4Gift();
+        });
+
+        boxBtn.addEventListener('touchend', (e) => {
+          const now = Date.now();
+          if (now - lastTapTime < 350) {
+            e.preventDefault();
+            lastTapTime = 0;
+            openS4Gift();
+          } else {
+            lastTapTime = now;
+            nudgeS4Hint();
+          }
+        });
+
+        boxBtn.addEventListener('click', () => {
+          if (!isOpen) nudgeS4Hint();
+        });
+
+        closeBtn.addEventListener('click', () => {
+          isOpen = false;
+          reveal.classList.remove('is-open');
+          setTimeout(() => {
+            boxWrap.classList.remove('hidden');
+            container.classList.remove('s4-gift-open');
+            hint.textContent = 'Double click the gift box!';
+          }, 260);
+        });
+      }
+
+      // =======================================================================
+      // 7. RIGHT-SIDE NAVIGATION DOTS & SCROLL SPY
+      // =======================================================================
+      function initSectionNavigation() {
+        const dots = [...document.querySelectorAll('.section-nav-dot')];
+        const sections = ['section1', 'section2', 'section3', 'section4', 'section5']
+          .map((id) => document.getElementById(id))
+          .filter(Boolean);
+
+        dots.forEach((dot) => {
+          dot.addEventListener('click', () => {
+            const target = document.getElementById(dot.dataset.target);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+
+        if (scrollCueBtn) {
+          scrollCueBtn.addEventListener('click', () => {
+            const s2 = document.getElementById('section2');
+            if (s2) s2.scrollIntoView({ behavior: 'smooth' });
+          });
+        }
+
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  dots.forEach((d) => {
+                    d.classList.toggle('active', d.dataset.target === entry.target.id);
+                  });
+                }
+              });
+            },
+            { root: mainScreen, threshold: 0.45 }
+          );
+          sections.forEach((sec) => observer.observe(sec));
+        }
+      }
+
+      // =======================================================================
+      // INITIALIZE EVERYTHING CLEANLY
+      // =======================================================================
+      resizeSnow();
+      initSnow();
+      animateSnow();
+      initSection1Parallax();
+      initSection2Image();
+      initSection2GiftButtons();
+      initSection4GiftBox();
+      initSectionNavigation();
+      setTimeout(buildFlowerSprites, 150);
+      window.addEventListener('resize', resizeSnow);
+      if (digit1) digit1.focus();
+    });
+  </script>
+
+  <!-- Tenor embed script loaded asynchronously at the end of body -->
+  <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+</body>
+</html>
